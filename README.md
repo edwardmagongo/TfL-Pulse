@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.4-3178C6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-36%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-47%20passing-brightgreen)
 
 A scheduled ingestion pipeline over TfL's (Transport for London) live public Arrivals API — turns
 a noisy stream of repeated, expiring predictions into clean, deduplicated arrival records in
@@ -28,7 +28,7 @@ guessing wrong, and automated tests that pin it down against real captured API d
 - **A failed poll can never resolve or modify anything.** One retry, then the station's open rows
   are left completely untouched — a transient network blip can never look like a wave of trains
   arriving. See [Error handling](#error-handling).
-- **46 automated tests** — unit tests for the matching/resolution logic, plus an integration test
+- **47 automated tests** — unit tests for the matching/resolution logic, plus an integration test
   against a real ephemeral Postgres (Testcontainers) run against the two real captured TfL
   fixtures, no live network calls anywhere in the suite. See [Tests](#tests).
 - **Runs on a real schedule, not just locally** — GitHub Actions cron every ~5 minutes, with a
@@ -61,7 +61,7 @@ Requires Node.js 24+ and Docker (Testcontainers starts its own throwaway Postgre
 
 ```bash
 npm install
-npm test              # 36 tests, real Postgres via Testcontainers, no live TfL calls
+npm test              # 47 tests, real Postgres via Testcontainers, no live TfL calls
 npm run type-check
 ```
 
@@ -234,7 +234,7 @@ keeps the lookup cheap as the table grows.
 
 ## Tests
 
-46 automated tests, 0 failures:
+47 automated tests, 0 failures:
 
 ```bash
 npm test

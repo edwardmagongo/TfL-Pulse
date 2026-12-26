@@ -10,6 +10,8 @@ export const STATIONS: Station[] = [
 ];
 
 const DEFAULT_RETRY_DELAY_MS = 2000;
+// fetch() has no overall deadline of its own, so a stalled response would hold up every later station.
+const REQUEST_TIMEOUT_MS = 15_000;
 
 export async function fetchArrivals(
   naptanId: string,
@@ -30,11 +32,17 @@ export async function fetchArrivals(
 }
 
 async function fetchOnce(naptanId: string): Promise<RawTflPrediction[]> {
-  const response = await fetch(`https://api.tfl.gov.uk/StopPoint/${naptanId}/Arrivals`);
+  const response = await fetch(`https://api.tfl.gov.uk/StopPoint/${naptanId}/Arrivals`, {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
   if (!response.ok) {
     throw new Error(`TfL API returned HTTP ${response.status}`);
   }
-  return (await response.json()) as RawTflPrediction[];
+  const body: unknown = await response.json();
+  if (!Array.isArray(body)) {
+    throw new Error('TfL API returned an unexpected response body (expected an array)');
+  }
+  return body as RawTflPrediction[];
 }
 
 function sleep(ms: number): Promise<void> {

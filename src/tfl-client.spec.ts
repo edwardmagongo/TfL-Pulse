@@ -31,7 +31,10 @@ describe('fetchArrivals', () => {
 
     expect(result).toEqual(predictions);
     expect(global.fetch).toHaveBeenCalledTimes(1);
-    expect(global.fetch).toHaveBeenCalledWith('https://api.tfl.gov.uk/StopPoint/940GZZLUKSX/Arrivals');
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://api.tfl.gov.uk/StopPoint/940GZZLUKSX/Arrivals',
+      { signal: expect.any(AbortSignal) },
+    );
   });
 
   it('retries exactly once after a failure, and succeeds if the retry works', async () => {
@@ -44,6 +47,16 @@ describe('fetchArrivals', () => {
     const result = await fetchArrivals('940GZZLUKSX', 0);
 
     expect(result).toEqual(predictions);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('treats a 200 response whose body is not an array as a failure', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ message: 'unavailable' }),
+    }) as unknown as typeof fetch;
+
+    await expect(fetchArrivals('940GZZLUKSX', 0)).rejects.toThrow(/expected an array/);
     expect(global.fetch).toHaveBeenCalledTimes(2);
   });
 
